@@ -12,6 +12,6 @@
 // 아래 placeholder 값을 그대로 두면 localStorage 데모 모드로 동작합니다.
 // ============================================================
 window.FAMILY_CALENDAR_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT-REF.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_PUBLIC_KEY"
+  SUPABASE_URL: "https://xhbvweyzblhdxubhtjct.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_8yW6GOuLzcMMedQMZ6LgrA_vQC8V-O4"
 };
