@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dff3ff">
+  <title>우리집 공유 캘린더</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">모몽가네 가족 일정</p>
+        <h1>우리집 공유 캘린더</h1>
+        <p class="sub">카톡방에 고정해두고 가족이 같이 보는 달력이에요.</p>
+      </div>
+      <div class="mascot" aria-hidden="true">
+        <span class="ear ear-left"></span><span class="ear ear-right"></span>
+        <span class="face">•‿•</span><span class="cheek cheek-left"></span><span class="cheek cheek-right"></span>
+        <span class="tail"></span>
+      </div>
+    </header>
+
+    <section id="statusBar" class="status" role="status" aria-live="polite"></section>
+
+    <section id="secretGate" class="card secret-gate" hidden>
+      <h2>가족 비밀키를 입력해주세요</h2>
+      <p>카톡방에 고정된 링크로 들어오면 자동으로 입력돼요. 직접 열었다면 가족끼리 정한 비밀키를 한 번만 넣어주세요.</p>
+      <form id="secretForm" class="secret-form">
+        <label class="sr-only" for="secretInput">가족 비밀키</label>
+        <input id="secretInput" type="password" autocomplete="current-password" placeholder="가족 비밀키" required>
+        <button class="primary" type="submit">열기</button>
+      </form>
+    </section>
+
+    <section class="card calendar-card" aria-labelledby="monthTitle">
+      <div class="calendar-head">
+        <button id="prevMonth" class="icon-btn" type="button" aria-label="이전 달">‹</button>
+        <div class="month-wrap">
+          <h2 id="monthTitle"></h2>
+          <button id="todayBtn" class="today-btn" type="button">오늘</button>
+        </div>
+        <button id="nextMonth" class="icon-btn" type="button" aria-label="다음 달">›</button>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="월 달력"></div>
+      <div class="legend" aria-label="카테고리 색상">
+        <span><i class="dot cat-family"></i>가족</span>
+        <span><i class="dot cat-plan"></i>약속</span>
+        <span><i class="dot cat-health"></i>병원</span>
+        <span><i class="dot cat-work"></i>학교/일</span>
+        <span><i class="dot cat-birthday"></i>생일</span>
+        <span><i class="dot cat-etc"></i>기타</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="dayTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="dayTitle"></h2>
+          <p id="daySummary" class="muted"></p>
+        </div>
+        <button id="addEventBtn" class="primary" type="button">+ 일정 추가</button>
+      </div>
+      <ul id="dayEvents" class="event-list"></ul>
+      <p id="dayEmpty" class="empty">이 날은 일정이 없어요. 편하게 쉬는 날이에요.</p>
+    </section>
+
+    <section class="card" aria-labelledby="upcomingTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="upcomingTitle">다가오는 일정</h2>
+          <p class="muted">오늘부터 30일 안의 일정을 모아 보여줘요.</p>
+        </div>
+        <button id="refreshBtn" class="ghost" type="button">새로고침</button>
+      </div>
+      <ul id="upcomingEvents" class="event-list"></ul>
+      <p id="upcomingEmpty" class="empty">다가오는 일정이 아직 없어요.</p>
+    </section>
+
+    <footer class="footer">
+      링크를 아는 사람은 일정을 보고 수정할 수 있어요. 가족 카톡방 밖으로 링크를 공유하지 마세요.
+    </footer>
+  </main>
+
+  <dialog id="eventDialog" class="dialog">
+    <form id="eventForm" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialogTitle">일정 추가</h2>
+        <button id="closeDialogBtn" class="icon-btn" type="button" aria-label="닫기">×</button>
+      </div>
+      <input id="eventId" type="hidden">
+      <label>제목
+        <input id="eventTitle" type="text" maxlength="120" placeholder="예: 엄마 병원, 가족 외식" required>
+      </label>
+      <div class="grid-2">
+        <label>날짜
+          <input id="eventDate" type="date" required>
+        </label>
+        <label>가족 이름
+          <input id="eventMember" type="text" maxlength="40" placeholder="예: 유나, 엄마">
+        </label>
+      </div>
+      <label class="check-row">
+        <input id="eventAllDay" type="checkbox">
+        <span>하루 종일</span>
+      </label>
+      <div class="grid-2" id="timeFields">
+        <label>시작 시간
+          <input id="eventStart" type="time">
+        </label>
+        <label>끝 시간
+          <input id="eventEnd" type="time">
+        </label>
+      </div>
+      <label>카테고리
+        <select id="eventCategory">
+          <option value="가족">가족</option>
+          <option value="약속">약속</option>
+          <option value="병원">병원</option>
+          <option value="학교/일">학교/일</option>
+          <option value="생일">생일</option>
+          <option value="기타">기타</option>
+        </select>
+      </label>
+      <label>메모
+        <textarea id="eventMemo" rows="3" maxlength="1000" placeholder="장소, 준비물, 연락할 사람 등을 적어주세요"></textarea>
+      </label>
+      <p id="formError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="deleteEventBtn" class="danger" type="button" hidden>삭제</button>
+        <span class="spacer"></span>
+        <button id="cancelDialogBtn" class="ghost" type="button">취소</button>
+        <button class="primary" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
