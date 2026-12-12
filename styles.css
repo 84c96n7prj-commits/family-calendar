@@ -34,17 +34,10 @@ button { cursor: pointer; }
 .eyebrow { margin: 0 0 4px; font-weight: 800; color: #4f87a8; }
 h1 { margin: 0; font-size: clamp(28px, 7vw, 44px); letter-spacing: -.04em; }
 .sub { margin: 8px 0 0; color: var(--muted); line-height: 1.5; }
-.mascot {
-  position: relative; flex: 0 0 104px; width: 104px; height: 104px;
-  background: #fff; border: 3px solid var(--ink); border-radius: 48% 52% 46% 54%;
+.mascot-img {
+  flex: 0 0 118px; width: 118px; height: 118px; object-fit: cover;
+  border: 3px solid #fff; border-radius: 28px; box-shadow: var(--shadow);
 }
-.mascot .ear { position: absolute; top: -18px; width: 34px; height: 42px; background: #fff; border: 3px solid var(--ink); border-radius: 50%; }
-.mascot .ear-left { left: 6px; transform: rotate(-18deg); }
-.mascot .ear-right { right: 6px; transform: rotate(18deg); }
-.mascot .face { position: absolute; inset: 34px 0 auto; text-align: center; font-size: 28px; font-weight: 800; }
-.mascot .cheek { position: absolute; top: 58px; width: 22px; height: 13px; background: var(--pink-strong); border-radius: 50%; opacity: .75; }
-.mascot .cheek-left { left: 13px; } .mascot .cheek-right { right: 13px; }
-.mascot .tail { position: absolute; right: -18px; top: 18px; width: 38px; height: 74px; background: var(--sky-strong); border: 3px solid var(--ink); border-radius: 50%; z-index: -1; }
 .status { min-height: 24px; margin: 14px 4px 0; font-size: 14px; color: #4f87a8; font-weight: 700; }
 .status.error { color: var(--danger); }
 .card {
@@ -127,8 +120,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--sky-strong); box
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 @media (max-width: 560px) {
   .app { padding: 12px 10px 30px; }
-  .hero { padding: 17px; } .mascot { flex-basis: 78px; width: 78px; height: 78px; }
-  .mascot .face { top: 25px; font-size: 21px; } .mascot .cheek { top: 45px; }
+  .hero { padding: 17px; } .mascot-img { flex-basis: 92px; width: 92px; height: 92px; }
   .card { padding: 15px; border-radius: 21px; }
   .day { min-height: 56px; border-radius: 13px; padding: 6px 4px; }
   .day-count { display: none; }
