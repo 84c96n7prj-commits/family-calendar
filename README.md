@@ -178,4 +178,6 @@ https://example.github.io/family-calendar/#key=momonga-family-2026-긴-무작위
   - 가족 이름, 카테고리, 메모
 - 오늘부터 30일 안의 다가오는 일정 목록
 - Supabase를 통한 가족 간 일정 동기화
+- 2026~2027년 국가 공휴일 표시, 토요일 파란색·일요일/공휴일 빨간색, 달력은 2027년 12월까지
+- 생필품 부탁 탭: 자주 부탁하는 품목 버튼, 부탁 추가, 주문 완료 체크, 목록 복사 (기존 프로젝트는 `supabase-shopping.sql`을 SQL Editor에서 한 번 실행)
 - Supabase 설정 전에는 `localStorage` 데모 모드로 미리보기

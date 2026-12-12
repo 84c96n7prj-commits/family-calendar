@@ -9,6 +9,36 @@ const IS_DEMO =
   SUPABASE_URL.includes("YOUR-PROJECT-REF") ||
   SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
 
+const HOLIDAYS = {
+  // 2026년 대한민국 공휴일
+  "2026-01-01": "신정",
+  "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴",
+  "2026-03-01": "삼일절", "2026-03-02": "대체공휴일",
+  "2026-05-01": "노동절", "2026-05-05": "어린이날",
+  "2026-05-24": "부처님오신날", "2026-05-25": "대체공휴일",
+  "2026-06-03": "지방선거일", "2026-06-06": "현충일",
+  "2026-07-17": "제헌절",
+  "2026-08-15": "광복절", "2026-08-17": "대체공휴일",
+  "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-09-26": "추석 연휴",
+  "2026-10-03": "개천절", "2026-10-05": "대체공휴일", "2026-10-09": "한글날",
+  "2026-12-25": "성탄절",
+  // 2027년 대한민국 공휴일 (내년 12월까지)
+  "2027-01-01": "신정",
+  "2027-02-06": "설날 연휴", "2027-02-07": "설날", "2027-02-08": "설날 연휴", "2027-02-09": "대체공휴일",
+  "2027-03-01": "삼일절",
+  "2027-05-01": "노동절", "2027-05-03": "대체공휴일", "2027-05-05": "어린이날",
+  "2027-05-13": "부처님오신날",
+  "2027-06-06": "현충일",
+  "2027-07-17": "제헌절", "2027-07-19": "대체공휴일",
+  "2027-08-15": "광복절", "2027-08-16": "대체공휴일",
+  "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴",
+  "2027-10-03": "개천절", "2027-10-04": "대체공휴일",
+  "2027-10-09": "한글날", "2027-10-11": "대체공휴일",
+  "2027-12-25": "성탄절", "2027-12-27": "대체공휴일"
+};
+const MIN_MONTH = new Date(2026, 0, 1);
+const MAX_MONTH = new Date(2027, 11, 1);
+const SHOPPING_STORAGE_KEY = "family-calendar-shopping-local-v1";
 const SECRET_STORAGE_KEY = "family-calendar-secret-v1";
 const DEMO_STORAGE_KEY = "family-calendar-demo-events-v1";
 const CATEGORY_CLASS = {
@@ -54,14 +84,34 @@ const els = {
   eventStart: document.querySelector("#eventStart"),
   eventEnd: document.querySelector("#eventEnd"),
   eventCategory: document.querySelector("#eventCategory"),
-  eventMemo: document.querySelector("#eventMemo")
+  eventMemo: document.querySelector("#eventMemo"),
+  calendarTabBtn: document.querySelector("#calendarTabBtn"),
+  shoppingTabBtn: document.querySelector("#shoppingTabBtn"),
+  calendarTab: document.querySelector("#calendarTab"),
+  shoppingTab: document.querySelector("#shoppingTab"),
+  shoppingCount: document.querySelector("#shoppingCount"),
+  shoppingForm: document.querySelector("#shoppingForm"),
+  shoppingName: document.querySelector("#shoppingName"),
+  shoppingQuantity: document.querySelector("#shoppingQuantity"),
+  shoppingRequester: document.querySelector("#shoppingRequester"),
+  shoppingMemo: document.querySelector("#shoppingMemo"),
+  shoppingError: document.querySelector("#shoppingError"),
+  shoppingList: document.querySelector("#shoppingList"),
+  shoppingEmpty: document.querySelector("#shoppingEmpty"),
+  shoppingSummary: document.querySelector("#shoppingSummary"),
+  shoppingSetup: document.querySelector("#shoppingSetup"),
+  copyShoppingBtn: document.querySelector("#copyShoppingBtn")
 };
 
 const today = startOfDay(new Date());
 let viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+if (viewMonth < new Date(2026, 0, 1)) viewMonth = new Date(2026, 0, 1);
+if (viewMonth > new Date(2027, 11, 1)) viewMonth = new Date(2027, 11, 1);
 let selectedDate = toDateKey(today);
 let events = [];
 let familySecret = readSecretFromHashOrStorage();
+let shoppingItems = [];
+let shoppingShared = false;
 
 function startOfDay(date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -303,6 +353,8 @@ function renderCalendar() {
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
   els.monthTitle.textContent = `${year}년 ${month + 1}월`;
+  els.prevMonth.disabled = viewMonth <= MIN_MONTH;
+  els.nextMonth.disabled = viewMonth >= MAX_MONTH;
   const firstDay = new Date(year, month, 1);
   const gridStart = addDays(firstDay, -firstDay.getDay());
   const todayKey = toDateKey(today);
@@ -315,17 +367,22 @@ function renderCalendar() {
     const dots = dayEvents.slice(0, 4)
       .map((event) => `<i class="dot ${CATEGORY_CLASS[event.category]}"></i>`)
       .join("");
+    const holiday = HOLIDAYS[key] || "";
     const classes = [
       "day",
       date.getMonth() !== month ? "other" : "",
       key === todayKey ? "today" : "",
-      key === selectedDate ? "selected" : ""
+      key === selectedDate ? "selected" : "",
+      date.getDay() === 6 ? "saturday" : "",
+      date.getDay() === 0 ? "sunday" : "",
+      holiday ? "holiday" : ""
     ].filter(Boolean).join(" ");
     cells.push(`
       <button class="${classes}" type="button" role="gridcell" data-date="${key}"
-        aria-label="${escapeHtml(formatKoreanDate(key))}, 일정 ${dayEvents.length}개"
+        aria-label="${escapeHtml(formatKoreanDate(key))}${holiday ? `, ${escapeHtml(holiday)}` : ""}, 일정 ${dayEvents.length}개"
         aria-selected="${key === selectedDate}">
         <span class="day-number">${date.getDate()}</span>
+        ${holiday ? `<span class="holiday-name">${escapeHtml(holiday)}</span>` : ""}
         <span class="dots">${dots}</span>
         ${dayEvents.length ? `<span class="day-count">${dayEvents.length}개</span>` : ""}
       </button>`);
@@ -336,9 +393,13 @@ function renderCalendar() {
 function renderDay() {
   const dayEvents = eventsOn(selectedDate);
   els.dayTitle.textContent = formatKoreanDate(selectedDate);
-  els.daySummary.textContent = dayEvents.length
-    ? `일정 ${dayEvents.length}개가 있어요. 눌러서 수정할 수 있어요.`
-    : "일정을 추가하려면 오른쪽 버튼을 눌러주세요.";
+  const holiday = HOLIDAYS[selectedDate] || "";
+  els.daySummary.textContent = [
+    holiday ? `${holiday}이에요.` : "",
+    dayEvents.length
+      ? `일정 ${dayEvents.length}개가 있어요. 눌러서 수정할 수 있어요.`
+      : "일정을 추가하려면 오른쪽 버튼을 눌러주세요."
+  ].filter(Boolean).join(" ");
   els.dayEvents.innerHTML = dayEvents.map((event) => eventItemHtml(event, false)).join("");
   els.dayEmpty.hidden = dayEvents.length > 0;
 }
@@ -399,11 +460,13 @@ els.calendarGrid.addEventListener("click", (event) => {
   render();
 });
 els.prevMonth.addEventListener("click", () => {
-  viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+  const next = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1);
+  if (next >= MIN_MONTH) viewMonth = next;
   renderCalendar();
 });
 els.nextMonth.addEventListener("click", () => {
-  viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+  const next = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1);
+  if (next <= MAX_MONTH) viewMonth = next;
   renderCalendar();
 });
 els.todayBtn.addEventListener("click", () => {
@@ -437,6 +500,7 @@ els.secretForm.addEventListener("submit", async (event) => {
   localStorage.setItem(SECRET_STORAGE_KEY, familySecret);
   els.secretInput.value = "";
   await loadEvents();
+  await loadShopping();
 });
 
 els.form.addEventListener("submit", async (event) => {
@@ -495,5 +559,182 @@ els.deleteEventBtn.addEventListener("click", async () => {
   }
 });
 
+
+function normalizeShoppingItem(row) {
+  return {
+    id: String(row.id),
+    item_name: String(row.item_name || ""),
+    quantity: String(row.quantity || ""),
+    requester_name: String(row.requester_name || ""),
+    memo: String(row.memo || ""),
+    is_ordered: Boolean(row.is_ordered),
+    created_at: String(row.created_at || "")
+  };
+}
+function loadLocalShopping() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SHOPPING_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.map(normalizeShoppingItem) : [];
+  } catch { return []; }
+}
+function saveLocalShopping() {
+  localStorage.setItem(SHOPPING_STORAGE_KEY, JSON.stringify(shoppingItems));
+}
+function renderShopping() {
+  const pending = shoppingItems.filter((item) => !item.is_ordered);
+  els.shoppingCount.hidden = pending.length === 0;
+  els.shoppingCount.textContent = pending.length ? String(pending.length) : "";
+  els.shoppingSummary.textContent = pending.length
+    ? `주문할 게 ${pending.length}개 있어요. 주문하면 체크해 주세요.`
+    : "주문할 게 없어요.";
+  els.shoppingSetup.hidden = shoppingShared || IS_DEMO;
+  els.shoppingEmpty.hidden = shoppingItems.length > 0;
+  els.shoppingList.innerHTML = shoppingItems.map((item) => {
+    const meta = [
+      item.quantity,
+      item.requester_name ? `${item.requester_name} 부탁` : "",
+      item.memo,
+      item.is_ordered ? "주문 완료" : ""
+    ].filter(Boolean).join(" · ");
+    return `
+      <li class="shopping-item ${item.is_ordered ? "ordered" : ""}">
+        <input class="shopping-check" type="checkbox" data-shopping-check="${escapeHtml(item.id)}"
+          ${item.is_ordered ? "checked" : ""} aria-label="${escapeHtml(item.item_name)} 주문 완료">
+        <div class="shopping-main">
+          <div class="shopping-name">${escapeHtml(item.item_name)}</div>
+          ${meta ? `<div class="shopping-meta">${escapeHtml(meta)}</div>` : ""}
+        </div>
+        <button class="shopping-delete" type="button" data-shopping-delete="${escapeHtml(item.id)}"
+          aria-label="${escapeHtml(item.item_name)} 삭제">×</button>
+      </li>`;
+  }).join("");
+}
+async function loadShopping() {
+  if (IS_DEMO || !familySecret) {
+    shoppingItems = loadLocalShopping();
+    shoppingShared = false;
+    renderShopping();
+    return;
+  }
+  try {
+    const rows = await rpc("list_shopping_items", { p_secret: familySecret });
+    shoppingItems = (Array.isArray(rows) ? rows : []).map(normalizeShoppingItem);
+    shoppingShared = true;
+  } catch (error) {
+    // 추가 SQL을 아직 실행하지 않았으면 이 기기에만 저장하며 안내를 보여줍니다.
+    shoppingItems = loadLocalShopping();
+    shoppingShared = false;
+    if (/비밀키/.test(error.message || "")) els.shoppingError.textContent = error.message;
+  }
+  renderShopping();
+}
+async function saveShoppingItem(item) {
+  if (!shoppingShared) {
+    if (item.id && shoppingItems.some((row) => row.id === item.id)) {
+      shoppingItems = shoppingItems.map((row) => row.id === item.id ? item : row);
+    } else {
+      shoppingItems = [{ ...item, id: item.id || crypto.randomUUID() }, ...shoppingItems];
+    }
+    saveLocalShopping();
+    renderShopping();
+    return;
+  }
+  await rpc("upsert_shopping_item", {
+    p_secret: familySecret,
+    p_id: item.id || null,
+    p_item_name: item.item_name,
+    p_quantity: item.quantity || null,
+    p_requester_name: item.requester_name || null,
+    p_memo: item.memo || null,
+    p_is_ordered: item.is_ordered
+  });
+  await loadShopping();
+}
+function showTab(name) {
+  const shopping = name === "shopping";
+  els.calendarTab.hidden = shopping;
+  els.shoppingTab.hidden = !shopping;
+  els.calendarTabBtn.classList.toggle("active", !shopping);
+  els.shoppingTabBtn.classList.toggle("active", shopping);
+  if (shopping) loadShopping();
+}
+els.calendarTabBtn.addEventListener("click", () => showTab("calendar"));
+els.shoppingTabBtn.addEventListener("click", () => showTab("shopping"));
+document.querySelectorAll("[data-quick]").forEach((button) => {
+  button.addEventListener("click", () => {
+    els.shoppingName.value = button.dataset.quick;
+    els.shoppingQuantity.focus();
+  });
+});
+els.shoppingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  els.shoppingError.textContent = "";
+  const item = normalizeShoppingItem({
+    id: "",
+    item_name: els.shoppingName.value.trim(),
+    quantity: els.shoppingQuantity.value.trim(),
+    requester_name: els.shoppingRequester.value.trim(),
+    memo: els.shoppingMemo.value.trim(),
+    is_ordered: false
+  });
+  if (!item.item_name) { els.shoppingError.textContent = "무엇이 필요한지 적어주세요."; return; }
+  try {
+    await saveShoppingItem(item);
+    els.shoppingName.value = "";
+    els.shoppingQuantity.value = "";
+    els.shoppingMemo.value = "";
+    setStatus(shoppingShared ? "생필품 부탁을 추가했어요." : "이 기기에 부탁을 저장했어요.");
+  } catch (error) {
+    els.shoppingError.textContent = error.message || "추가하지 못했어요.";
+  }
+});
+els.shoppingList.addEventListener("change", async (event) => {
+  const checkbox = event.target.closest("[data-shopping-check]");
+  if (!checkbox) return;
+  const item = shoppingItems.find((row) => row.id === checkbox.dataset.shoppingCheck);
+  if (!item) return;
+  try {
+    await saveShoppingItem({ ...item, is_ordered: checkbox.checked });
+  } catch (error) {
+    els.shoppingError.textContent = error.message || "바꾸지 못했어요.";
+    renderShopping();
+  }
+});
+els.shoppingList.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-shopping-delete]");
+  if (!button) return;
+  const item = shoppingItems.find((row) => row.id === button.dataset.shoppingDelete);
+  if (!item || !window.confirm(`'${item.item_name}' 부탁을 삭제할까요?`)) return;
+  try {
+    if (shoppingShared) {
+      await rpc("delete_shopping_item", { p_secret: familySecret, p_id: item.id });
+      await loadShopping();
+    } else {
+      shoppingItems = shoppingItems.filter((row) => row.id !== item.id);
+      saveLocalShopping();
+      renderShopping();
+    }
+  } catch (error) {
+    els.shoppingError.textContent = error.message || "삭제하지 못했어요.";
+  }
+});
+els.copyShoppingBtn.addEventListener("click", async () => {
+  const pending = shoppingItems.filter((item) => !item.is_ordered);
+  if (!pending.length) { setStatus("복사할 부탁 목록이 없어요."); return; }
+  const text = pending.map((item) => [
+    `- ${item.item_name}`,
+    item.quantity,
+    item.requester_name ? `(${item.requester_name} 부탁)` : "",
+    item.memo
+  ].filter(Boolean).join(" ")).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus("부탁 목록을 복사했어요. 주문 앱에 붙여넣어 검색해 보세요.");
+  } catch {
+    window.prompt("아래 목록을 복사해 주세요.", text);
+  }
+});
+
 render();
 loadEvents();
+loadShopping();

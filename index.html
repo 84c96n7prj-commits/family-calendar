@@ -20,6 +20,12 @@
 
     <section id="statusBar" class="status" role="status" aria-live="polite"></section>
 
+    <nav class="tabs" aria-label="탭">
+      <button id="calendarTabBtn" class="tab active" type="button">달력</button>
+      <button id="shoppingTabBtn" class="tab" type="button">생필품 부탁 <span id="shoppingCount" class="tab-count" hidden></span></button>
+    </nav>
+    <div id="calendarTab">
+
     <section id="secretGate" class="card secret-gate" hidden>
       <h2>가족 비밀키를 입력해주세요</h2>
       <p>카톡방에 고정된 링크로 들어오면 자동으로 입력돼요. 직접 열었다면 가족끼리 정한 비밀키를 한 번만 넣어주세요.</p>
@@ -75,6 +81,60 @@
       </div>
       <ul id="upcomingEvents" class="event-list"></ul>
       <p id="upcomingEmpty" class="empty">다가오는 일정이 아직 없어요.</p>
+    </section>
+
+    </div>
+
+    <section id="shoppingTab" hidden>
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>생필품 부탁하기</h2>
+            <p class="muted">가족이 필요한 걸 적어두면 유나가 한 번에 보고 주문해요.</p>
+          </div>
+        </div>
+        <div class="quick-chips" aria-label="자주 부탁하는 생필품">
+          <button type="button" class="chip" data-quick="휴지">휴지</button>
+          <button type="button" class="chip" data-quick="물티슈">물티슈</button>
+          <button type="button" class="chip" data-quick="세탁세제">세탁세제</button>
+          <button type="button" class="chip" data-quick="샴푸">샴푸</button>
+          <button type="button" class="chip" data-quick="치약">치약</button>
+          <button type="button" class="chip" data-quick="생수">생수</button>
+          <button type="button" class="chip" data-quick="쌀">쌀</button>
+          <button type="button" class="chip" data-quick="쓰레기봉투">쓰레기봉투</button>
+        </div>
+        <form id="shoppingForm" class="shopping-form">
+          <label>무엇이 필요해요?
+            <input id="shoppingName" type="text" maxlength="120" placeholder="예: 휴지 30롤" required>
+          </label>
+          <div class="grid-2">
+            <label>수량
+              <input id="shoppingQuantity" type="text" maxlength="40" placeholder="예: 1개, 2팩">
+            </label>
+            <label>부탁한 사람
+              <input id="shoppingRequester" type="text" maxlength="40" placeholder="예: 엄마">
+            </label>
+          </div>
+          <label>메모
+            <input id="shoppingMemo" type="text" maxlength="1000" placeholder="예: 급해요, 지난번 거랑 같은 걸로">
+          </label>
+          <p id="shoppingError" class="form-error" role="alert"></p>
+          <button class="primary shopping-submit" type="submit">부탁 추가하기</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>부탁 목록</h2>
+            <p id="shoppingSummary" class="muted"></p>
+          </div>
+          <button id="copyShoppingBtn" class="ghost" type="button">목록 복사</button>
+        </div>
+        <p id="shoppingSetup" class="empty" hidden>생필품 탭을 가족과 공유하려면 Supabase에서 추가 SQL을 한 번 실행해야 해요. 지금 적은 건 이 기기에만 저장돼요.</p>
+        <ul id="shoppingList" class="shopping-list"></ul>
+        <p id="shoppingEmpty" class="empty">아직 부탁한 생필품이 없어요.</p>
+      </section>
     </section>
 
     <footer class="footer">
